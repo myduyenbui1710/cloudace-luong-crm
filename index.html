@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luồng duyệt báo giá Cloud Ace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#4a5058,#9fb3a8);--line:light-dark(#e3e7ea,#1d3328);--mist:light-dark(#eef3fc,#0d2419);--green:#2b63d9;--deep:light-dark(#1d4fb8,#4fd39a);--navy:#1e3d8a;--sun:#ffc928;--red:light-dark(#c62828,#ff7a70);--amber:light-dark(#9a6200,#f3b54a);--card:light-dark(#ffffff,#0b1c14);--redbg:light-dark(#fdecea,#3a1513);--ambg:light-dark(#fff6df,#33270d);--c-ld:light-dark(#0b7fa8,#8ab8f2);--c-sl:light-dark(#1d4fb8,#4fd39a);--c-rq:light-dark(#9a5200,#f3b54a);--c-wf:light-dark(#5b34b0,#b9a2f0)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:12px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--deep)}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--mist);outline:none}
+/* hero */
+.hero{background:var(--navy);color:#fff}
+.hero .small{color:#c9d8f5}.hero h1{color:#fff}
+.hero .lead{color:#dbe6fb}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.app{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:#e8effc;color:#1d4fb8}
+.app.rq{background:#fff2e3;color:#9a5200}.app.wf{background:#efe9fb;color:#5b34b0}.app.ld{background:#e3f4fa;color:#0b7fa8}
+/* shot */
+figure{margin:0}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 12px 30px -18px rgba(0,0,0,.35)}
+.shot .bar{display:flex;gap:6px;padding:8px 12px;background:#f1f3f5;border-bottom:1px solid #e3e7ea}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:#d3d8dd}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media(max-width:860px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}}
+.mist{background:var(--mist)}
+/* terms */
+.terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 28px}
+@media(max-width:900px){.terms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.terms{grid-template-columns:minmax(0,1fr)}}
+.term{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.term .en{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:600;color:var(--deep);line-height:1}
+.term .vi{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.term .ex{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:860px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rule{border-radius:14px;padding:18px;background:var(--card);border:1px solid var(--line)}
+.rule .k{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+/* diagrams */
+.dg{overflow-x:auto;margin-top:18px}
+.dg svg{display:block;width:100%;height:auto}
+.diag{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,2vw,24px)}
+.diag figcaption{margin-top:12px}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .t{font-size:14px;font-weight:600}
+svg .m,svg .d{font-size:13px;font-weight:600}
+svg .s{font-size:12px;fill:var(--mute)}
+svg .s2{font-size:13px}
+svg .c{font-size:11.5px;font-weight:500}
+svg .lh{font-size:13.5px;font-weight:600}
+svg .tag{font-size:11px;font-weight:600}
+svg .tag.ld{fill:var(--c-ld)}svg .tag.sl{fill:var(--c-sl)}svg .tag.rq{fill:var(--c-rq)}svg .tag.wf{fill:var(--c-wf)}
+svg .lb{font-size:12px;fill:var(--mute)}
+svg .lb.r{fill:var(--red)}svg .lb.g{fill:var(--deep);font-weight:600}
+svg .bx{fill:var(--card);stroke:var(--mute);stroke-width:1.2}
+svg .bx.sys{fill:var(--mist);stroke:var(--green)}
+svg .bx.ok{fill:var(--green);stroke:var(--green)}
+svg g.ok text{fill:#fff}svg g.ok .s{fill:#dbe6fb}
+svg .bx.win{fill:var(--sun);stroke:#e0a800}svg g.win text{fill:#10204a}svg g.win .s{fill:#3a4870}
+svg .bx.bad{fill:var(--redbg);stroke:var(--red);stroke-dasharray:5 4}
+svg .bx.dec{fill:var(--ambg);stroke:var(--amber)}
+svg .bx.note{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 5}
+svg .bx.chip{stroke-width:1}
+svg .ln{fill:none;stroke:var(--mute);stroke-width:1.6}
+svg .ln.r{stroke:var(--red);stroke-dasharray:6 4}
+svg .ln.g{stroke:var(--green);stroke-width:2}
+svg .ln.d{stroke-dasharray:3 4}
+svg .ln.bar{stroke:var(--ink);stroke-width:4}
+svg .mk{fill:var(--mute)}svg .mk.r{fill:var(--red)}svg .mk.g{fill:var(--green)}
+svg .lane{fill:var(--mist)}
+svg a:hover .bx,svg a:focus-visible .bx{stroke:var(--deep);stroke-width:2.5}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,28px);margin-top:24px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,24px);margin-top:24px}
+@media(max-width:860px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+.terms .term p{font-size:15px}
+.split.wide{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
+@media(max-width:860px){.split.wide{grid-template-columns:minmax(0,1fr)}}
+/* apps */
+.apps{display:grid;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr) 104px minmax(0,1fr) 104px minmax(0,1fr);align-items:center;margin-top:24px}
+.appc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.appc img{width:64px;height:64px;margin-bottom:12px}
+.appc b{display:block;font:600 21px/1.15 "Space Grotesk",Inter,sans-serif;margin-bottom:6px}
+.appc span{font-size:14px;color:var(--mute);line-height:1.4}
+.ar{position:relative;height:2px;background:var(--green);margin:0 10px 0 6px}
+.ar::after{content:"";position:absolute;right:-2px;top:-6px;border:7px solid transparent;border-left:10px solid var(--green);border-right:0}
+.ar i{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:96px;font:600 12.5px/1.3 Inter,sans-serif;color:var(--deep);text-align:center;font-style:normal}
+.autob{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;padding:12px 16px;border:1.5px dashed var(--green);border-radius:14px;background:var(--card);font-size:15px}
+.autob img{width:36px;height:36px;flex:none}
+@media(max-width:860px){.apps{grid-template-columns:minmax(0,1fr)}.ar{width:2px;height:48px;margin:6px auto 14px}.ar::after{right:auto;left:-6px;top:auto;bottom:-2px;border:7px solid transparent;border-top:10px solid var(--green);border-bottom:0}.ar i{left:16px;bottom:auto;top:50%;transform:translateY(-50%);width:220px;text-align:left}}
+/* trang KH */
+.note{margin-top:10px;font-size:14px;border-radius:8px;padding:8px 10px;background:var(--mist);color:var(--ink)}
+.note.red{background:var(--redbg);color:var(--red)}
+.note.yellow{background:var(--ambg);color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,24px)}
+.card ul,.rule ul{margin:8px 0 0;padding-left:20px}
+.card li,.rule li{margin:6px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:8px;background:var(--mist);color:var(--deep)}
+.tag.bad{background:var(--redbg);color:var(--red)}
+.tag.warn{background:var(--ambg);color:var(--amber)}
+.tag.ok{background:var(--green);color:#fff}
+.tag.wf{background:#efe9fb;color:#5b34b0}.tag.rq{background:#fff2e3;color:#9a5200}
+.upd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:900px){.upd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.upd{grid-template-columns:minmax(0,1fr)}}
+.upd a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:12px;padding:14px 16px}
+.upd a:hover,.upd a:focus-visible{border-color:var(--green);border-left-color:var(--sun);outline:none}
+.upd b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+.upd span{font-size:14px;color:var(--mute)}
+.rulebox{background:var(--card);border:2px solid var(--green);border-radius:18px;padding:clamp(18px,2.5vw,28px)}
+.rulebox .two{margin-top:14px}
+.rulebox .pill{border-radius:14px;padding:16px;background:var(--mist)}
+.rulebox .pill .k{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:600;color:var(--deep);display:block;margin-top:4px}
+td ul{margin:0;padding-left:18px}
+td li{margin:2px 0}
+th.okh{color:var(--deep)}th.badh{color:var(--red)}
+.code{font:13px ui-monospace,Menlo,monospace;color:var(--mute)}
+.chk{display:inline-block;width:18px;height:18px;border:1.5px solid var(--mute);border-radius:4px;vertical-align:middle}
+details{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+/* bảng kiểu Excel */
+.xl-wrap{overflow-x:auto;margin-top:10px}
+.xl{border-collapse:collapse;font:14px/1.45 Inter,system-ui,sans-serif;color:#0b0b10;background:#fff;min-width:760px;width:100%}
+.xl th,.xl td{border:1px solid #c9d3e6;padding:6px 10px;vertical-align:top;text-align:left}
+.xl thead th{background:#dbe6fb;color:#10204a;font-weight:600;font-size:13px}
+.xl td.n{background:#f3f5f9;color:#4a5058;text-align:center;width:40px}
+.xl td.g{background:#eef3fc;font-weight:600}
+.xl td.k{background:#fdecea;color:#c62828;font-weight:600}
+.xl td.d{color:#1d4fb8}
+.xl tr.t td{background:#e8effc;font-weight:600}
+.xl td.e{background:#fff6df}
+.xl-cap{font:600 16px "Space Grotesk",Inter,sans-serif;margin:24px 0 0}
+/* cây ai làm gì */
+.tree{overflow-x:auto;margin-top:20px}
+.tree-in{min-width:980px;display:flex;flex-direction:column;align-items:center}
+.t-root{background:var(--navy);color:#fff;font:600 18px "Space Grotesk",Inter,sans-serif;padding:10px 22px;border-radius:12px}
+.t-stem{width:2px;height:18px;background:var(--green)}
+.t-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;border-top:2px solid var(--green);padding-top:18px}
+.t-col{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 14px;font-size:14px}
+.t-head{font:600 16px "Space Grotesk",Inter,sans-serif;color:var(--c);margin-bottom:6px}
+.t-col ul{margin:0;padding-left:18px}.t-col li{margin:5px 0}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap grid">
+    <div>
+      <p class="small" style="margin-bottom:10px">Cloud Ace × Base · Luồng vận hành CRM · cập nhật 18/12/2026</p>
+      <h1>Luồng duyệt báo giá Cloud Ace</h1>
+      <p class="lead" style="margin-top:14px">Từ lead đến hồ sơ thanh toán: Sale điền báo giá ở POC rồi kéo sang Proposal, hệ thống tạo đề xuất trên Request, duyệt xong tự qua Risk Check, đạt thì tự sang Contract và mở hồ sơ trên Workflow. Mỗi lần thương vụ bị trả về, hệ thống ghi chú lên thương vụ và báo Sale.</p>
+    </div>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1200 250" style="min-width:900px" role="img" aria-label="Hành trình thương vụ: Lead, BDR Pipeline, Sales Pipeline, duyệt báo giá, Risk Check, hồ sơ và thanh toán, Won; bị từ chối, không đạt hoặc thất bại thì Deal trả về"><defs><marker id="ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="jr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="jg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="jd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><a href="#lead"><g class=""><rect class="bx " x="10" y="60" width="150" height="90" rx="10"/><text x="85" y="92.1" class="tag ld" text-anchor="middle">Base Lead</text><text x="85" y="109.3" class="t" text-anchor="middle">Lead</text><text x="85" y="125.1" class="s" text-anchor="middle">Gom lead mọi kênh</text></g></a><a href="#bdr"><g class=""><rect class="bx " x="186" y="60" width="150" height="90" rx="10"/><text x="261" y="92.1" class="tag sl" text-anchor="middle">Base Sales</text><text x="261" y="109.3" class="t" text-anchor="middle">BDR Pipeline</text><text x="261" y="125.1" class="s" text-anchor="middle">Qualify, gắn Account</text></g></a><a href="#sales"><g class=""><rect class="bx " x="362" y="60" width="150" height="90" rx="10"/><text x="437" y="92.1" class="tag sl" text-anchor="middle">Base Sales</text><text x="437" y="109.3" class="t" text-anchor="middle">Sales Pipeline</text><text x="437" y="125.1" class="s" text-anchor="middle">Tư vấn, POC, báo giá</text></g></a><a href="#sales"><g class=""><rect class="bx " x="538" y="60" width="150" height="90" rx="10"/><text x="613" y="92.1" class="tag rq" text-anchor="middle">Base Request</text><text x="613" y="109.3" class="t" text-anchor="middle">Duyệt báo giá</text><text x="613" y="125.1" class="s" text-anchor="middle">Anh Thắng, anh Tuyên</text></g></a><a href="#risk"><g class=""><rect class="bx " x="714" y="60" width="150" height="90" rx="10"/><text x="789" y="92.1" class="tag wf" text-anchor="middle">Base Workflow</text><text x="789" y="109.3" class="t" text-anchor="middle">Risk Check</text><text x="789" y="125.1" class="s" text-anchor="middle">Credit + Anti-social</text></g></a><a href="#hoso"><g class=""><rect class="bx " x="890" y="60" width="150" height="90" rx="10"/><text x="965" y="92.1" class="tag wf" text-anchor="middle">Base Workflow</text><text x="965" y="109.3" class="t" text-anchor="middle">Hồ sơ &amp; TT</text><text x="965" y="125.1" class="s" text-anchor="middle">Hồ sơ, hoá đơn, thu tiền</text></g></a><a href="#hoso"><g class="win"><rect class="bx win" x="1066" y="60" width="124" height="90" rx="10"/><text x="1128" y="101.8" class="t" text-anchor="middle">Won</text><text x="1128" y="117.6" class="s" text-anchor="middle">Thương vụ thắng</text></g></a><path class="ln g" d="M160,105 L184,105" marker-end="url(#jg)"/><text x="173" y="46" class="lb g" text-anchor="middle">Đạt điều kiện</text><path class="ln g" d="M336,105 L360,105" marker-end="url(#jg)"/><text x="349" y="46" class="lb g" text-anchor="middle">Converted</text><path class="ln g" d="M512,105 L536,105" marker-end="url(#jg)"/><text x="525" y="46" class="lb g" text-anchor="middle">Kéo Proposal</text><path class="ln g" d="M688,105 L712,105" marker-end="url(#jg)"/><text x="701" y="46" class="lb g" text-anchor="middle">Duyệt</text><path class="ln g" d="M864,105 L888,105" marker-end="url(#jg)"/><text x="877" y="46" class="lb g" text-anchor="middle">Cả hai Đạt</text><path class="ln g" d="M1040,105 L1064,105" marker-end="url(#jg)"/><text x="1053" y="46" class="lb g" text-anchor="middle">Hoàn thành</text><text x="620" y="182" class="lb r" text-anchor="start">Từ chối</text><text x="796" y="182" class="lb r" text-anchor="start">Không đạt</text><text x="972" y="182" class="lb r" text-anchor="start">Thất bại</text><path class="ln r" d="M613,150 L613,200"/><path class="ln r" d="M789,150 L789,200"/><path class="ln r" d="M965,150 L965,200 L437,200 L437,153" marker-end="url(#jr)"/><text x="700" y="228" class="lb r" text-anchor="middle">Trả Deal về POC (POC = Yes hoặc chưa chọn) hoặc Solution (POC = No), kèm ghi chú đỏ</text></svg></div>
+      <figcaption>Bấm vào từng chặng để xem sơ đồ chi tiết.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav aria-label="Mục lục"><div class="wrap scroll">
+  <a href="#ung-dung">Ứng dụng</a><a href="#thuat-ngu">Thuật ngữ</a><a href="#lead">Lead → BDR</a><a href="#sales">Sales &amp; báo giá</a><a href="#duyet">Người duyệt</a><a href="#sau-duyet">Sau khi duyệt</a><a href="#tra-ve">Quy tắc trả về</a><a href="#keo-nguoc">Kéo ngược sửa báo giá</a><a href="#risk">Risk Check</a><a href="#hoso">Hồ sơ &amp; Thanh toán</a><a href="#theo-doi">Người theo dõi</a><a href="#ghi-chu">Ghi chú trên thương vụ</a><a href="#cong-thuc">Công thức</a><a href="#ai-lam-gi">Tổng quan</a>
+</div></nav>
+
+<section class="band mist" id="ung-dung">
+  <div class="wrap">
+    <h2>Bốn ứng dụng Base trong luồng</h2>
+    <div class="apps" role="img" aria-label="Base Lead chuyển lead sang Base Sales, Base Sales gửi đề xuất báo giá sang Base Request, duyệt xong thì Base Workflow chạy Risk Check và hồ sơ thanh toán; Base Automation nối các ứng dụng">
+      <div class="appc"><img src="img/logo_lead.png" alt=""><b>Base Lead</b><span>Gom lead mọi kênh, chia cho BDR</span></div>
+      <div class="ar"><i>Lead đạt điều kiện</i></div>
+      <div class="appc"><img src="img/logo_sales.png" alt=""><b>Base Sales</b><span>BDR qualify, Sale tư vấn và báo giá trên Deal</span></div>
+      <div class="ar"><i>Deal sang Proposal</i></div>
+      <div class="appc"><img src="img/logo_request.svg" alt=""><b>Base Request</b><span>Anh Thắng, anh Tuyên duyệt báo giá</span></div>
+      <div class="ar"><i>Duyệt xong</i></div>
+      <div class="appc"><img src="img/logo_workflow.svg" alt=""><b>Base Workflow</b><span>Risk Check, hồ sơ và thanh toán</span></div>
+    </div>
+    <div class="autob"><img src="img/logo_automation.png" alt=""><span><b>Base Automation</b> tự chuyển dữ liệu giữa các app và ghi kết quả ngược về Deal</span></div>
+  </div>
+</section>
+
+<section class="band" id="thuat-ngu">
+  <div class="wrap">
+    <h2>Các thuật ngữ</h2>
+    <div class="terms">
+      <div class="term"><div class="en">Account</div><div class="vi">Công ty khách hàng</div><p>Định danh bằng mã số thuế, hệ thống chặn tạo trùng.</p></div>
+      <div class="term"><div class="en">Contact</div><div class="vi">Người liên hệ</div><p>Người cụ thể làm việc với Cloud Ace, thuộc một Account.</p></div>
+      <div class="term"><div class="en">Deal</div><div class="vi">Thương vụ</div><p>Một lần bán cụ thể: sản phẩm, giá trị, báo giá.</p></div>
+      <div class="term"><div class="en">Pipeline</div><div class="vi">Quy trình bán hàng</div><p>Chuỗi giai đoạn Deal đi qua: BDR Pipeline và Sales Pipeline.</p></div>
+    </div>
+    <div class="split wide">
+      <figure class="diag">
+        <div class="dg"><svg viewBox="0 0 760 384" style="min-width:620px" role="img" aria-label="Một Account có nhiều Contact và nhiều Deal; mỗi Deal gắn Contact chính và nằm ở một giai đoạn của Pipeline"><defs><marker id="r2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="r2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="r2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="r2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><g class="sys"><rect class="bx sys" x="280" y="10" width="200" height="80" rx="10"/><text x="380" y="39.3" class="t" text-anchor="middle">Account</text><text x="380" y="55.1" class="s" text-anchor="middle">Công ty CP Nhựa Hoàng Gia</text><text x="380" y="70.1" class="s" text-anchor="middle">mã số thuế, người phụ trách (AM)</text></g><path class="ln " d="M380,90 L380,108 L140,108 L140,138" marker-end="url(#r2a)"/><path class="ln " d="M380,108 L590,108 L590,138" marker-end="url(#r2a)"/><text x="258" y="128" class="lb " text-anchor="middle">có nhiều Contact</text><text x="488" y="128" class="lb " text-anchor="middle">có nhiều Deal</text><rect class="bx note" x="30" y="140" width="220" height="140" rx="12"/><text x="140" y="163" class="t" text-anchor="middle">Contact</text><g class=""><rect class="bx " x="45" y="175" width="190" height="44" rx="10"/><text x="140" y="193.8" class="t" text-anchor="middle">Lý Gia Huy</text><text x="140" y="209.6" class="s" text-anchor="middle">Trưởng phòng IT</text></g><g class=""><rect class="bx " x="45" y="226" width="190" height="44" rx="10"/><text x="140" y="252.3" class="t" text-anchor="middle">Kế toán, IT…</text></g><rect class="bx note" x="430" y="140" width="320" height="140" rx="12"/><text x="590" y="163" class="t" text-anchor="middle">Deal</text><g class=""><rect class="bx " x="445" y="175" width="290" height="44" rx="10"/><text x="590" y="193.8" class="t" text-anchor="middle">GCP Migration</text><text x="590" y="209.6" class="s" text-anchor="middle">1,25 tỷ</text></g><g class=""><rect class="bx " x="445" y="226" width="290" height="44" rx="10"/><text x="590" y="244.8" class="t" text-anchor="middle">GWS gia hạn</text><text x="590" y="260.6" class="s" text-anchor="middle">Deal khác của cùng công ty</text></g><path class="ln d" d="M445,197 L237,197" marker-end="url(#r2d)"/><text x="340" y="190" class="lb " text-anchor="middle">Contact chính</text><rect class="bx" x="200" y="312" width="550" height="62" rx="12"/><text x="214" y="339" class="t">Sales</text><text x="214" y="357" class="t">Pipeline</text><g class=""><rect class="bx chip " x="330" y="330" width="64" height="28" rx="6"/><text x="362" y="348" class="c" text-anchor="middle">Qualify</text></g><g class=""><rect class="bx chip " x="399" y="330" width="64" height="28" rx="6"/><text x="431" y="348" class="c" text-anchor="middle">Solution</text></g><g class="ok"><rect class="bx chip ok" x="468" y="330" width="64" height="28" rx="6"/><text x="500" y="348" class="c" text-anchor="middle">POC</text></g><g class=""><rect class="bx chip " x="537" y="330" width="64" height="28" rx="6"/><text x="569" y="348" class="c" text-anchor="middle">Proposal</text></g><g class=""><rect class="bx chip " x="606" y="330" width="64" height="28" rx="6"/><text x="638" y="348" class="c" text-anchor="middle">Risk Check</text></g><g class=""><rect class="bx chip " x="675" y="330" width="64" height="28" rx="6"/><text x="707" y="348" class="c" text-anchor="middle">Contract</text></g><path class="ln " d="M590,280 L590,296 L500,296 L500,328" marker-end="url(#r2a)"/><text x="490" y="302" class="lb " text-anchor="end">nằm trong Pipeline, đang ở POC</text></svg></div>
+        <figcaption>Mở một Deal là thấy ngay công ty và người cần liên hệ. Dữ liệu là ví dụ minh hoạ.</figcaption>
+      </figure>
+      <div style="display:grid;gap:18px">
+        <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/deal_detail.jpg" alt="Màn hình chi tiết Deal trên Base Sales: thanh giai đoạn, giá trị, Account chính và Contact chính" loading="lazy"></div><figcaption>Deal: thanh giai đoạn ở trên, Account và Contact chính bên trái.</figcaption></figure>
+        <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/account_detail.jpg" alt="Màn hình chi tiết Account trên Base Sales với mã số thuế, phân khúc, người phụ trách" loading="lazy"></div><figcaption>Account: mã số thuế, người phụ trách, các Deal và Contact.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band mist" id="lead">
+  <div class="wrap">
+    <span class="app ld">Base Lead</span> <span class="app" id="bdr">Base Sales · BDR Pipeline</span>
+    <h2 style="margin-top:10px">Lead về một nơi, BDR qualify rồi bàn giao cho Sale</h2>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1180 295" style="min-width:900px" role="img" aria-label="Lead mới qua router chia cho BDR Diễm hoặc Kiên, BDR qualify, hệ thống kiểm mã số thuế: đã có thì AM đang phụ trách, chưa có thì anh Thắng phân công; Converted tự tạo Deal ở Sales Pipeline"><defs><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="lr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="lg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="ld" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><g class=""><rect class="bx " x="10" y="120" width="140" height="90" rx="10"/><text x="80" y="144.6" class="tag ld" text-anchor="middle">Base Lead</text><text x="80" y="161.8" class="t" text-anchor="middle">Lead mới</text><text x="80" y="177.6" class="s" text-anchor="middle">Meta, Google, TikTok,</text><text x="80" y="192.6" class="s" text-anchor="middle">web, sự kiện, import</text></g><path class="ln " d="M150,165 L178,165" marker-end="url(#la)"/><g class="sys"><rect class="bx sys" x="180" y="125" width="130" height="80" rx="10"/><text x="245" y="154.3" class="t" text-anchor="middle">Router</text><text x="245" y="170.1" class="s" text-anchor="middle">chia luân phiên</text><text x="245" y="185.1" class="s" text-anchor="middle">xử lý trong 2 giờ</text></g><text x="165" y="230" class="lb " text-anchor="start">Lead sự kiện có router riêng</text><path class="ln " d="M310,165 L327,165 L327,95 L343,95" marker-end="url(#la)"/><path class="ln " d="M327,165 L327,235 L343,235" marker-end="url(#la)"/><g class=""><rect class="bx " x="345" y="70" width="110" height="50" rx="10"/><text x="400" y="99.3" class="t" text-anchor="middle">BDR Diễm</text></g><g class=""><rect class="bx " x="345" y="210" width="110" height="50" rx="10"/><text x="400" y="239.3" class="t" text-anchor="middle">BDR Kiên</text></g><path class="ln " d="M455,95 L475,95 L475,165 L493,165" marker-end="url(#la)"/><path class="ln " d="M455,235 L475,235 L475,165"/><g class=""><rect class="bx " x="495" y="120" width="130" height="90" rx="10"/><text x="560" y="152.1" class="tag sl" text-anchor="middle">BDR Pipeline</text><text x="560" y="169.3" class="t" text-anchor="middle">Qualify</text><text x="560" y="185.1" class="s" text-anchor="middle">xác nhận nhu cầu</text></g><path class="ln " d="M625,165 L643,165" marker-end="url(#la)"/><g class="dec"><polygon class="bx dec" points="720,117.0 795.0,165 720,213.0 645.0,165"/><text x="720" y="160.8" class="d" text-anchor="middle">MST đã có</text><text x="720" y="176.8" class="d" text-anchor="middle">trên hệ thống?</text></g><path class="ln " d="M720,117 L720,85 L828,85" marker-end="url(#la)"/><text x="728" y="106" class="lb " text-anchor="start">Có</text><path class="ln " d="M720,213 L720,245 L828,245" marker-end="url(#la)"/><text x="728" y="234" class="lb " text-anchor="start">Chưa</text><g class=""><rect class="bx " x="830" y="50" width="170" height="70" rx="10"/><text x="915" y="74.3" class="t" text-anchor="middle">Khách hiện hữu</text><text x="915" y="90.1" class="s" text-anchor="middle">gắn Account có sẵn</text><text x="915" y="105.1" class="s" text-anchor="middle">AM đang phụ trách</text></g><g class=""><rect class="bx " x="830" y="210" width="170" height="70" rx="10"/><text x="915" y="234.3" class="t" text-anchor="middle">Khách mới</text><text x="915" y="250.1" class="s" text-anchor="middle">tạo Account mới</text><text x="915" y="265.1" class="s" text-anchor="middle">anh Thắng phân công</text></g><path class="ln g" d="M1000,85 L1015,85 L1015,165 L1028,165" marker-end="url(#lg)"/><path class="ln g" d="M1000,245 L1015,245 L1015,165"/><g class="ok"><rect class="bx ok" x="1030" y="110" width="140" height="110" rx="10"/><text x="1100" y="146.8" class="t" text-anchor="middle">Converted</text><text x="1100" y="162.6" class="s" text-anchor="middle">tự tạo Deal ở</text><text x="1100" y="177.6" class="s" text-anchor="middle">Sales Pipeline,</text><text x="1100" y="192.6" class="s" text-anchor="middle">BDR làm follower</text></g></svg></div>
+      <figcaption>Hệ thống kiểm trùng Account theo mã số thuế. Khi BDR chuyển Converted, Deal mới ở Sales Pipeline mang sẵn thông tin doanh nghiệp và Lead ID.</figcaption>
+    </figure>
+    <div class="two">
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/lead_home.jpg" alt="Trang tổng quan Base Lead: số lead mới, MQL, chuyển thành deal, nguồn lead" loading="lazy"></div><figcaption>Tổng quan Lead: lead mới, nguồn lead, khối lượng việc từng BDR.</figcaption></figure>
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/bdr_pipeline.jpg" alt="Bảng kanban BDR Pipeline với ba cột New, Qualify, Converted" loading="lazy"></div><figcaption>BDR Pipeline: New, Qualify, Converted.</figcaption></figure>
+    </div>
+    <div class="two">
+      <div class="card">
+        <span class="tag">Stage lead đồng bộ</span>
+        <h3>Lead đi theo thương vụ đến Won, Lost</h3>
+        <ul>
+          <li>Thương vụ Sales được tạo (sau khi BDR Converted): lead sang <b>Qualify</b>.</li>
+          <li>Thương vụ đổi giai đoạn Solution, POC, Proposal, Risk Check, Contract: lead đổi sang giai đoạn cùng tên.</li>
+          <li>Thương vụ <b>Won</b>: lead Won. Thương vụ <b>Lost</b>: lead Lost.</li>
+        </ul>
+        <p class="note">Áp dụng cho thương vụ đi qua BDR, có Lead ID. Thương vụ Sales tạo tay không gắn lead nên không đồng bộ.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Tên Account về lead</span>
+        <h3>Converted là lead có tên Account</h3>
+        <ul>
+          <li>BDR gắn Account rồi chuyển Converted: hệ thống tạo thương vụ Sales và ghi <b>tên Account</b> vào trường Account Name của lead gốc.</li>
+          <li>Thương vụ BDR chưa có Account thì chưa tạo thương vụ Sales; BDR gắn Account trước khi Converted.</li>
+        </ul>
+        <p class="note">Account gắn sau khi đã Converted thì lead không tự cập nhật tên.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="sales">
+  <div class="wrap">
+    <span class="app">Base Sales · Sales Pipeline</span> <span class="app rq">Base Request · Duyệt báo giá</span>
+    <h2 style="margin-top:10px">Kéo Deal sang Proposal là có đề xuất báo giá</h2>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1180 460" style="min-width:920px" role="img" aria-label="Deal sang Proposal thì hệ thống tạo đề xuất báo giá; anh Thắng duyệt, chạm ngưỡng thì trình thêm anh Tuyên; duyệt thì sang Risk Check; từ chối hoặc Risk không đạt thì về POC, hoặc về Solution nếu POC = No"><defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="sd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><g class=""><rect class="bx " x="10" y="35" width="110" height="70" rx="10"/><text x="65" y="64.6" class="tag sl" text-anchor="middle">Sales Pipeline</text><text x="65" y="81.8" class="t" text-anchor="middle">Qualify</text></g><path class="ln " d="M120,70 L138,70" marker-end="url(#sa)"/><g class=""><rect class="bx " x="140" y="35" width="110" height="70" rx="10"/><text x="195" y="64.6" class="tag sl" text-anchor="middle">Sales Pipeline</text><text x="195" y="81.8" class="t" text-anchor="middle">Solution</text></g><path class="ln " d="M250,70 L268,70" marker-end="url(#sa)"/><g class=""><rect class="bx " x="270" y="35" width="110" height="70" rx="10"/><text x="325" y="64.6" class="tag sl" text-anchor="middle">Sales Pipeline</text><text x="325" y="81.8" class="t" text-anchor="middle">POC</text></g><path class="ln " d="M380,70 L398,70" marker-end="url(#sa)"/><g class=""><rect class="bx " x="400" y="35" width="110" height="70" rx="10"/><text x="455" y="64.6" class="tag sl" text-anchor="middle">Sales Pipeline</text><text x="455" y="81.8" class="t" text-anchor="middle">Proposal</text></g><path class="ln " d="M510,70 L536,70" marker-end="url(#sa)"/><g class="sys"><rect class="bx sys" x="538" y="35" width="164" height="70" rx="10"/><text x="620" y="57.1" class="tag rq" text-anchor="middle">Base Request</text><text x="620" y="74.3" class="t" text-anchor="middle">ĐX báo giá</text><text x="620" y="90.1" class="s" text-anchor="middle">tạo theo Product Category</text></g><path class="ln " d="M702,70 L713,70" marker-end="url(#sa)"/><g class=""><rect class="bx " x="715" y="35" width="120" height="70" rx="10"/><text x="775" y="66.8" class="t" text-anchor="middle">Anh Thắng</text><text x="775" y="82.6" class="s" text-anchor="middle">duyệt ĐX</text></g><path class="ln " d="M835,70 L863,70" marker-end="url(#sa)"/><g class="dec"><polygon class="bx dec" points="930,28.0 995.0,70 930,112.0 865.0,70"/><text x="930" y="65.8" class="d" text-anchor="middle">Chạm</text><text x="930" y="81.8" class="d" text-anchor="middle">ngưỡng?</text></g><path class="ln " d="M995,70 L1033,70" marker-end="url(#sa)"/><text x="1014" y="62" class="lb " text-anchor="middle">Có</text><g class=""><rect class="bx " x="1035" y="35" width="135" height="70" rx="10"/><text x="1102.5" y="66.8" class="t" text-anchor="middle">Anh Tuyên</text><text x="1102.5" y="82.6" class="s" text-anchor="middle">duyệt thêm</text></g><path class="ln " d="M930,112 L930,171" marker-end="url(#sa)"/><text x="938" y="134" class="lb " text-anchor="start">Không</text><path class="ln " d="M1102,105 L1102,150 L930,150"/><g class="dec"><polygon class="bx dec" points="930,173.0 995.0,215 930,257.0 865.0,215"/><text x="930" y="218.8" class="d" text-anchor="middle">Duyệt?</text></g><path class="ln g" d="M995,215 L1033,215" marker-end="url(#sg)"/><text x="1014" y="207" class="lb g" text-anchor="middle">Duyệt</text><g class="ok"><rect class="bx ok" x="1035" y="185" width="135" height="60" rx="10"/><text x="1102.5" y="211.8" class="t" text-anchor="middle">Risk Check</text><text x="1102.5" y="227.6" class="s" text-anchor="middle">khoá giá trị đã duyệt</text></g><path class="ln r" d="M865,215 L767,215" marker-end="url(#sr)"/><text x="800" y="207" class="lb r" text-anchor="middle">Từ chối</text><path class="ln r" d="M1102,245 L1102,285 L845,285 L845,217"/><text x="975" y="302" class="lb r" text-anchor="middle">Risk Check không đạt</text><g class="dec"><polygon class="bx dec" points="700,173.0 765.0,215 700,257.0 635.0,215"/><text x="700" y="218.8" class="d" text-anchor="middle">POC = No?</text></g><path class="ln r" d="M635,215 L325,215 L325,107" marker-end="url(#sr)"/><text x="480" y="207" class="lb r" text-anchor="middle">Không / chưa chọn: về POC</text><text x="333" y="160" class="lb " text-anchor="start">Sale sửa báo giá, kéo lại Proposal</text><path class="ln r" d="M700,257 L700,335 L195,335 L195,107" marker-end="url(#sr)"/><text x="708" y="300" class="lb r" text-anchor="start">Có: về Solution</text><rect class="bx note" x="820" y="325" width="350" height="125" rx="12"/><text x="836" y="350" class="d">Trình thêm anh Tuyên khi chạm 1 trong:</text><text x="836" y="376" class="s2">Chiết khấu PAYG &gt; 6%</text><text x="836" y="398" class="s2">Doanh thu ≥ 1,76 tỷ</text><text x="836" y="420" class="s2">Margin &lt; 10%</text><text x="1000" y="376" class="s2">SI: lợi nhuận gộp &lt; 50%</text><text x="1000" y="398" class="s2">Không VAT</text><text x="1000" y="420" class="s2">FCT 5% hoặc 0%</text></svg></div>
+      <figcaption>Duyệt xong, Giá trị thương vụ = doanh thu đã duyệt và bị khoá. Đề xuất của chị Trang, anh Hoan đi thẳng anh Tuyên (xem <a href="#duyet">Người duyệt</a>).</figcaption>
+    </figure>
+    <div class="three">
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/sales_pipeline.jpg" alt="Bảng kanban Sales Pipeline với sáu cột từ Qualify đến Contract" loading="lazy"></div><figcaption>Sales Pipeline trên hệ thống.</figcaption></figure>
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/request_detail.jpg" alt="Chi tiết đề xuất báo giá GWS trên Base Request với luồng duyệt hai cấp" loading="lazy"></div><figcaption>Một đề xuất: luồng duyệt anh Thắng rồi anh Tuyên.</figcaption></figure>
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/request_list.jpg" alt="Danh sách đề xuất báo giá với trạng thái Pending, Approved, Rejected" loading="lazy"></div><figcaption>Danh sách đề xuất theo trạng thái.</figcaption></figure>
+    </div>
+    <div class="two" id="sale">
+      <div class="card">
+        <span class="tag">Sale · trên CRM, giai đoạn POC</span>
+        <h3>Cần điền trước khi kéo sang Proposal</h3>
+        <ul>
+          <li><b>Product Category</b>: quyết định bảng báo giá hiện ra và nhóm đề xuất được tạo.</li>
+          <li><b>Bảng báo giá</b> đúng nhóm. Điền đủ mọi cột của từng dòng, vì hệ thống chưa chặn dòng thiếu cột.</li>
+          <li><b>POC</b> (Yes/No): dùng để quyết định thương vụ về POC hay Solution khi bị trả về.</li>
+          <li><b>Type</b>, <b>Chiết khấu PAYG</b> nếu có, <b>VAT</b>, <b>FCT</b>, <b>Hình thức thanh toán</b>.</li>
+          <li><b>Link báo giá (Drive)</b>: dán link Google Drive của file báo giá, mở quyền xem cho người duyệt.</li>
+          <li>Account của thương vụ phải có <b>Total Credit (dự kiến)</b>.</li>
+        </ul>
+        <p class="note">Tổng giá vốn, Tổng doanh thu, Margin do hệ thống tự tính từ bảng báo giá, Sale chỉ xem.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Sale · khi kéo sang Proposal</span>
+        <h3>Hệ thống làm gì</h3>
+        <ul>
+          <li>Tạo <b>1 đề xuất mới</b> đúng nhóm, ghi link đề xuất và trạng thái <b>Chờ duyệt</b> về thương vụ. Trường <b>Sale phụ trách</b> trên đề xuất = chủ thương vụ.</li>
+          <li>Account chưa có <b>Total Credit (dự kiến)</b>: <b>không tạo đề xuất</b>, thương vụ về POC (POC = No thì về Solution), ghi chú vàng và thông báo "Chưa thêm trường Total Credit dự kiến trong Account".</li>
+          <li>Báo giá trống hoặc tổng doanh thu bằng 0: <b>không tạo đề xuất</b>, thương vụ về POC, có ghi chú vàng nhắc điền báo giá.</li>
+          <li>Đề xuất trước của thương vụ còn <b>Chờ duyệt</b> thì tự chuyển <b>Invalidated</b> (vô hiệu, không còn nút duyệt hay từ chối), lý do "Báo giá Sales tại CRM có sự thay đổi, đã tạo đề xuất báo giá mới thay thế". Người duyệt chỉ còn thấy đề xuất mới.</li>
+          <li>Thương vụ đã duyệt báo giá mà Sale kéo lại Proposal: xem <a href="#keo-nguoc">kéo ngược để sửa báo giá</a>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:24px"><table class="stack">
+      <thead><tr><th>Product Category trên thương vụ</th><th>Bảng báo giá hiện ra</th><th>Nhóm đề xuất</th><th>Mã đề xuất</th></tr></thead>
+      <tbody>
+        <tr><td>Google Workspace</td><td>GWS, GE</td><td>ĐX Báo giá GWS</td><td><span class="code">BG-GWS-…</span></td></tr>
+        <tr><td>Google Cloud Platform, Google AI</td><td>PAYG, Chiết khấu, Deposit/Commit, Phí dịch vụ, GE</td><td>ĐX Báo giá GCP</td><td><span class="code">BG-GCP-…</span></td></tr>
+        <tr><td>Google Maps Platform</td><td>PAYG, Chiết khấu, Deposit/Commit, Phí dịch vụ</td><td>ĐX Báo giá GMAP</td><td><span class="code">BG-GMAP-…</span></td></tr>
+        <tr><td>Professional Services</td><td>SI/MSP</td><td>ĐX Báo giá SI</td><td><span class="code">BG-SI-…</span></td></tr>
+        <tr><td>3rd-Party Software / ISV</td><td>Tableau</td><td>ĐX Báo giá 3rd Party</td><td><span class="code">BG-3P-…</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="rules">
+      <div class="rule"><div class="k">Không kéo tay vào Risk Check, Contract</div><p style="margin:6px 0 0">Kéo tay sẽ bị hệ thống trả lại giai đoạn trước, có ghi chú đỏ.</p></div>
+      <div class="rule"><div class="k">Giá trị đã duyệt bị khoá</div><p style="margin:6px 0 0">Sửa tay thì hệ thống trả về số đã duyệt.</p></div>
+      <div class="rule"><div class="k">Bị trả về có ghi chú</div><p style="margin:6px 0 0">Ghi chú nằm trên Deal, kèm thông báo cho Sale.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band mist" id="duyet">
+  <div class="wrap">
+    <span class="app rq">Base Request · Thẩm quyền duyệt</span>
+    <h2 style="margin-top:10px">Anh Thắng duyệt, vượt thẩm quyền thì trình thêm anh Tuyên</h2>
+    <p>Hệ thống xét điều kiện theo dịch vụ (Product Category) và các bảng báo giá Sale đã điền. <b>Chỉ anh Thắng duyệt</b> khi báo giá đạt <b>đủ tất cả</b> điều kiện ở cột giữa. <b>Trình thêm anh Tuyên</b> khi báo giá rơi vào <b>chỉ cần 1</b> điều kiện ở cột phải; anh Thắng vẫn duyệt trước, lý do trình anh Tuyên ghi sẵn ở trường "Lý do trình anh Tuyên". Người duyệt bấm link Drive trên đề xuất để mở file báo giá.</p>
+    <div class="card" style="margin:18px 0">
+      <span class="tag">Trường hợp riêng</span>
+      <p style="margin:0">Đề xuất có <b>Sale phụ trách</b> là <b>chị Trang</b> hoặc <b>anh Hoan</b>: luôn trình <b>anh Tuyên</b> duyệt, không qua bước anh Thắng. Chị Trang không tự duyệt đề xuất của mình.</p>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Dịch vụ · bảng báo giá có điền</th><th class="okh">Chỉ anh Thắng duyệt khi đủ tất cả</th><th class="badh">Trình thêm anh Tuyên khi có 1 trong</th></tr></thead>
+      <tbody>
+        <tr><td><b>GWS</b> (Google Workspace)<br><span class="small">GWS, GE</span></td><td><ul><li>Doanh thu &lt; 1.760.000.000</li><li>Margin ≥ 10%</li><li>VAT, FCT đạt</li></ul></td><td><ul><li>Doanh thu ≥ 1.760.000.000</li><li>Margin &lt; 10%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>GCP</b> (Google Cloud, Google AI)<br><span class="small">chỉ PAYG</span></td><td><ul><li>Chiết khấu PAYG ≤ 6%</li><li>VAT, FCT đạt</li></ul><span class="small">Không xét doanh thu, margin</span></td><td><ul><li>Chiết khấu PAYG &gt; 6%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>GCP</b><br><span class="small">PAYG kèm GE hoặc Phí dịch vụ, không có Deposit</span></td><td><ul><li>Chiết khấu PAYG ≤ 6%</li><li>Doanh thu &lt; 1.760.000.000</li><li>VAT, FCT đạt</li></ul><span class="small">Không xét margin</span></td><td><ul><li>Chiết khấu PAYG &gt; 6%</li><li>Doanh thu ≥ 1.760.000.000</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>GCP</b><br><span class="small">có bảng Deposit/Commit</span></td><td><ul><li>Chiết khấu PAYG ≤ 6%</li><li>Doanh thu &lt; 1.760.000.000</li><li>Margin ≥ 10%</li><li>VAT, FCT đạt</li></ul></td><td><ul><li>Chiết khấu PAYG &gt; 6%</li><li>Doanh thu ≥ 1.760.000.000</li><li>Margin &lt; 10%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>GMAP</b> (Google Maps Platform)<br><span class="small">chỉ PAYG</span></td><td><ul><li>Chiết khấu PAYG ≤ 6%</li><li>VAT, FCT đạt</li></ul><span class="small">Không xét doanh thu, margin</span></td><td><ul><li>Chiết khấu PAYG &gt; 6%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>GMAP</b><br><span class="small">có Deposit/Commit hoặc Phí dịch vụ</span></td><td><ul><li>Chiết khấu PAYG ≤ 6%</li><li>Doanh thu &lt; 1.760.000.000</li><li>Margin ≥ 10%</li><li>VAT, FCT đạt</li></ul></td><td><ul><li>Chiết khấu PAYG &gt; 6%</li><li>Doanh thu ≥ 1.760.000.000</li><li>Margin &lt; 10%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>SI</b> (Professional Services)<br><span class="small">SI/MSP</span></td><td><ul><li>Doanh thu &lt; 1.760.000.000</li><li>Lợi nhuận gộp ≥ 50%</li><li>VAT, FCT đạt</li></ul></td><td><ul><li>Doanh thu ≥ 1.760.000.000</li><li>Lợi nhuận gộp &lt; 50%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+        <tr><td><b>3rd Party</b> (3rd-Party Software / ISV)<br><span class="small">Tableau</span></td><td><ul><li>Doanh thu &lt; 1.760.000.000</li><li>Margin ≥ 10%</li><li>VAT, FCT đạt</li></ul></td><td><ul><li>Doanh thu ≥ 1.760.000.000</li><li>Margin &lt; 10%</li><li>Không VAT, hoặc FCT 5% / 0%</li></ul></td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:14px"><b>VAT, FCT đạt</b> (áp dụng mọi dịch vụ): VAT là <b>Có VAT</b> hoặc <b>Không VAT (SI, on-prem)</b>, và FCT là <b>11,11%</b>, <b>10%</b> hoặc <b>5,2631%</b>. VAT chọn <b>Không VAT</b>, hoặc FCT <b>5%</b> / <b>0%</b>, thì trình thêm anh Tuyên.</p>
+    <p><b>Ví dụ:</b> GCP chỉ PAYG, chiết khấu 5%, Có VAT, FCT 10%: chỉ anh Thắng duyệt. Cùng thương vụ đó thêm bảng Deposit làm margin xuống 8%: trình thêm anh Tuyên, lý do "Margin 8% &lt; 10%".</p>
+    <h3 style="margin-top:22px">Hệ thống tính các con số thế nào</h3>
+    <ul>
+      <li>Doanh thu, giá vốn tính chưa thuế, VND, cộng từ mọi bảng báo giá của thương vụ. PAYG: doanh thu = Doanh thu dự kiến, giá vốn = 84% doanh thu. Deposit/Commit: giá vốn bằng doanh thu. Phí dịch vụ: chỉ có doanh thu. GWS, GE, Tableau: theo giá từ Google hoặc nhà cung cấp và giá đến EU. SI: giá vốn = <b>240 USD</b> × Tỷ giá × số manday.</li>
+      <li><b>Margin</b> = (Doanh thu − Giá vốn) / Doanh thu × 100 − Chiết khấu PAYG − 5,2631 + FCT đã chọn; SI không cộng trừ FCT. Làm tròn 2 số lẻ, doanh thu bằng 0 thì margin = 0. Đây cũng là trường <b>Margin % (không xét PAYG)</b> trên thương vụ và trên hồ sơ (xem <a href="#cong-thuc">Công thức</a>).</li>
+      <li><b>Lợi nhuận gộp SI</b> = (Doanh thu − Giá vốn) / Doanh thu × 100.</li>
+      <li>Báo giá GCP chỉ có Deposit thì margin luôn dưới 10%, nên luôn trình thêm anh Tuyên.</li>
+      <li>VAT: chỉ lựa chọn <b>Không VAT</b> mới trình thêm anh Tuyên. <b>Không VAT (SI, on-prem)</b> và <b>Có VAT</b> trong thẩm quyền anh Thắng. Sale chọn "Không VAT (SI, on-prem)" cho báo giá SI hoặc phần mềm cài tại chỗ.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="sau-duyet">
+  <div class="wrap">
+    <h2>Sau khi duyệt, CRM được cập nhật thế nào</h2>
+    <div class="two">
+      <div class="card">
+        <span class="tag ok">Đề xuất được duyệt</span>
+        <ul>
+          <li>Trạng thái duyệt báo giá: <b>Đã duyệt</b>; báo giá đã duyệt chép về thương vụ.</li>
+          <li><b>Giá trị thương vụ = Tổng doanh thu đã duyệt</b>.</li>
+          <li><b>Total credit amount</b> = (1 + Số ngày công nợ / 30) × Giá trị thương vụ.</li>
+          <li>Thương vụ <b>tự chuyển sang Risk Check</b>.</li>
+          <li>Duyệt mà tổng doanh thu bằng 0: thương vụ về POC, có ghi chú vàng.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag bad">Đề xuất bị từ chối</span>
+        <ul>
+          <li>Trạng thái duyệt báo giá: <b>Từ chối</b>.</li>
+          <li>Thương vụ trả về <b>POC hoặc Solution</b> theo <a href="#tra-ve">quy tắc trả về</a>, ghi chú đỏ kèm link đề xuất, Sale nhận thông báo.</li>
+          <li>Sale sửa báo giá, kéo lại Proposal để gửi đề xuất mới.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <span class="tag">Khoá giá trị đã duyệt</span>
+        <p style="margin:0">Báo giá đã duyệt mà ai đó sửa tay Giá trị thương vụ: hệ thống trả về số đã duyệt, tính lại Total credit amount, ghi chú đỏ và báo chủ thương vụ.</p>
+      </div>
+      <div class="card">
+        <span class="tag">14 trường hệ thống tự tính</span>
+        <p style="margin:0">Last Anti-Social &amp; Credit Check Date, Lead ID, Deal – Total credit amount, Trạng thái Credit check, Trạng thái Anti-social check, Kết quả Risk check, Link job Credit check, Link job Anti-social check, Link hồ sơ Contract, Tổng giá vốn và Tổng doanh thu (hệ thống tính), Trạng thái duyệt báo giá, Link đề xuất báo giá, Doanh thu báo giá đã duyệt. Ai sửa tay các trường này, kể cả chủ pipeline, hệ thống tự trả về giá trị trước khi sửa trong vài giây, ghi chú đỏ lên thương vụ và báo chủ thương vụ. Tạo thương vụ mới thì 14 trường này luôn để trống, điền tay lúc tạo cũng bị xoá.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band mist" id="tra-ve">
+  <div class="wrap">
+    <div class="rulebox">
+      <h2 style="margin-bottom:8px">Quy tắc trả về: xem trường POC của thương vụ</h2>
+      <p>Áp dụng cho cả 3 trường hợp: <b>đề xuất báo giá bị từ chối</b>, <b>Credit check hoặc Anti-social check không đạt</b>, <b>hồ sơ trên Workflow chuyển Thất bại</b>.</p>
+      <div class="two">
+        <div class="pill"><span class="tag bad">POC = Yes, hoặc chưa chọn</span><span class="k">Thương vụ về POC</span></div>
+        <div class="pill"><span class="tag bad">POC = No</span><span class="k">Thương vụ về Solution</span></div>
+      </div>
+      <p style="margin:14px 0 0">Mỗi lần trả về, hệ thống ghi một <b>ghi chú màu đỏ</b> lên thương vụ nói rõ lý do và thương vụ về đâu, đồng thời gửi <b>thông báo</b> cho Sale. Account thiếu Total Credit (dự kiến) khi kéo sang Proposal cũng trả về theo quy tắc này, ghi chú vàng.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="keo-nguoc">
+  <div class="wrap">
+    <span class="app">Base Sales · kéo ngược</span>
+    <h2 style="margin-top:10px">Sale kéo thương vụ ngược từ Risk Check hoặc Contract để sửa báo giá</h2>
+    <p>Thương vụ đã duyệt báo giá, đang ở Risk Check hoặc Contract. Sale kéo về POC (hoặc Solution) để xem, sửa báo giá, rồi kéo lại Proposal. Khi đó hệ thống so báo giá hiện tại với báo giá đã duyệt. Kéo về POC rồi sang Proposal, hay kéo thẳng từ Risk Check hoặc Contract sang Proposal, đều được xử lý như nhau.</p>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1180 234" style="min-width:900px" role="img" aria-label="Thương vụ ở Risk Check hoặc Contract, Sale kéo về POC rồi kéo lại Proposal; báo giá không đổi thì về lại giai đoạn cũ và giữ job; báo giá đổi thì job và hồ sơ chuyển Thất bại, trả kết quả Risk Check và tạo đề xuất mới"><defs><marker id="na" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="nr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="ng" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="nd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><g class=""><rect class="bx " x="10" y="70" width="170" height="80" rx="10"/><text x="95" y="97.1" class="tag sl" text-anchor="middle">Sales Pipeline</text><text x="95" y="114.3" class="t" text-anchor="middle">Risk Check / Contract</text><text x="95" y="130.1" class="s" text-anchor="middle">thương vụ đã duyệt</text></g><path class="ln " d="M180,110 L208,110" marker-end="url(#na)"/><g class=""><rect class="bx " x="210" y="70" width="190" height="80" rx="10"/><text x="305" y="99.3" class="t" text-anchor="middle">Sale kéo về POC</text><text x="305" y="115.1" class="s" text-anchor="middle">sửa hoặc không sửa,</text><text x="305" y="130.1" class="s" text-anchor="middle">kéo lại Proposal</text></g><path class="ln " d="M400,110 L438,110" marker-end="url(#na)"/><g class="dec"><polygon class="bx dec" points="520,60.0 600.0,110 520,160.0 440.0,110"/><text x="520" y="105.8" class="d" text-anchor="middle">Báo giá</text><text x="520" y="121.8" class="d" text-anchor="middle">có đổi?</text></g><path class="ln g" d="M520,60 L520,40 L648,40" marker-end="url(#ng)"/><text x="528" y="32" class="lb g" text-anchor="start">Không đổi</text><g class="ok"><rect class="bx ok" x="650" y="10" width="520" height="60" rx="10"/><text x="910" y="36.8" class="t" text-anchor="middle">Không tạo đề xuất, về lại giai đoạn cũ</text><text x="910" y="52.6" class="s" text-anchor="middle">giữ nguyên job Credit, Anti-social và hồ sơ</text></g><path class="ln r" d="M520,160 L520,182 L648,182" marker-end="url(#nr)"/><text x="528" y="200" class="lb r" text-anchor="start">Có đổi</text><g class="bad"><rect class="bx bad" x="650" y="140" width="250" height="84" rx="10"/><text x="775" y="163.8" class="t" text-anchor="middle">Job và hồ sơ Thất bại</text><text x="775" y="179.6" class="s" text-anchor="middle">lý do: Báo giá Sales tại CRM</text><text x="775" y="194.6" class="s" text-anchor="middle">có sự thay đổi; trả kết quả</text><text x="775" y="209.6" class="s" text-anchor="middle">Risk Check về như lúc vào</text></g><path class="ln " d="M900,182 L918,182" marker-end="url(#na)"/><g class="sys"><rect class="bx sys" x="920" y="140" width="250" height="84" rx="10"/><text x="1045" y="169.1" class="tag rq" text-anchor="middle">Base Request</text><text x="1045" y="186.3" class="t" text-anchor="middle">Đề xuất mới</text><text x="1045" y="202.1" class="s" text-anchor="middle">duyệt lại từ đầu</text></g></svg></div>
+      <figcaption>Báo giá không đổi thì không phải duyệt lại. Báo giá đổi thì mọi kết quả Risk Check của lần trước bị huỷ và đi lại từ đề xuất mới.</figcaption>
+    </figure>
+    <div class="scroll" style="margin-top:20px"><table class="stack">
+      <thead><tr><th>Trường hợp</th><th>Hệ thống làm</th></tr></thead>
+      <tbody>
+        <tr><td><b>Báo giá không đổi</b></td><td>Không tạo đề xuất. Thương vụ tự về lại <b>Risk Check</b> (job check còn đang làm) hoặc <b>Contract</b> (cả hai check đã Đạt). Job Credit, Anti-social và hồ sơ Workflow giữ nguyên, không tạo job hay hồ sơ mới.</td></tr>
+        <tr><td><b>Báo giá có đổi</b></td><td>Job Credit check, Anti-social check (kể cả đã Hoàn thành) và hồ sơ QT Hồ sơ &amp; Thanh toán chuyển <b>Thất bại</b>, lý do "Báo giá Sales tại CRM có sự thay đổi". Mọi kết quả Risk Check trả về như lúc thương vụ vào Risk Check. Sau đó tạo đề xuất mới, duyệt xong thì Risk Check lại từ đầu.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="split" style="margin-top:22px">
+      <div>
+        <h3>"Báo giá có đổi" tính theo các trường</h3>
+        <p>Các bảng báo giá (từng dòng), Chiết khấu, VAT, FCT, Hình thức thanh toán, Billing Model, Opportunity Type, Link báo giá (Drive). Đổi bất kỳ trường nào trong danh sách là "có đổi".</p>
+        <p class="note">Giá trị trả về là giá trị chụp lại lúc thương vụ này vào Risk Check, kể cả khi công ty có thương vụ khác cũng đang Risk Check. Thương vụ bị hệ thống trả về (đề xuất từ chối, check Không đạt, hồ sơ Thất bại) thì vẫn đi theo <a href="#tra-ve">quy tắc trả về</a>, kéo lại Proposal là tạo đề xuất mới.</p>
+      </div>
+      <div>
+        <h3>Kết quả Risk Check được trả về</h3>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Nơi</th><th>Credit check</th><th>Anti-social check</th></tr></thead>
+          <tbody>
+            <tr><td>Thương vụ</td><td>Xoá kết quả Credit check, Kết quả Risk check, link job</td><td>Xoá kết quả Anti-social check, link job, link hồ sơ</td></tr>
+            <tr><td>Công ty (Account)</td><td>Ngày duyệt, ngày hết hạn credit, hạn mức còn lại</td><td>Ngày check, ngày hết hạn, ghi chú, Status</td></tr>
+            <tr><td>Hồ sơ rủi ro Account</td><td>Đã từng duyệt credit, hạn mức bổ sung</td><td>Kết quả, hiệu lực đến, ngày check gần nhất</td></tr>
+            <tr><td>Sổ chiếm dụng hạn mức</td><td>Dòng của thương vụ chuyển Đã hoàn lại, hoàn hạn mức</td><td></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band mist" id="risk">
+  <div class="wrap">
+    <span class="app wf">Base Workflow · Risk Check</span>
+    <h2 style="margin-top:10px">Risk Check chạy song song hai kiểm tra</h2>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1000 300" style="min-width:760px" role="img" aria-label="Deal vào Risk Check, hệ thống tạo job Credit check và Anti-social check chạy song song; cả hai Đạt thì sang Contract, một trong hai không đạt thì Deal về POC hoặc Solution"><defs><marker id="ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="kr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="kg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="kd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><g class=""><rect class="bx " x="10" y="115" width="150" height="70" rx="10"/><text x="85" y="137.1" class="tag wf" text-anchor="middle">Base Workflow</text><text x="85" y="154.3" class="t" text-anchor="middle">Vào Risk Check</text><text x="85" y="170.1" class="s" text-anchor="middle">chỉ hệ thống chuyển</text></g><path class="ln " d="M160,150 L188,150" marker-end="url(#ka)"/><g class="sys"><rect class="bx sys" x="190" y="110" width="160" height="80" rx="10"/><text x="270" y="139.3" class="t" text-anchor="middle">Tạo job khi cần</text><text x="270" y="155.1" class="s" text-anchor="middle">chưa duyệt credit, vượt</text><text x="270" y="170.1" class="s" text-anchor="middle">hạn mức, hết hiệu lực</text></g><text x="270" y="212" class="lb " text-anchor="middle">hai job chạy song song</text><path class="ln " d="M350,150 L375,150"/><path class="ln bar" d="M375,75 L375,225"/><path class="ln " d="M375,75 L408,75" marker-end="url(#ka)"/><path class="ln " d="M375,225 L408,225" marker-end="url(#ka)"/><g class=""><rect class="bx " x="410" y="40" width="210" height="70" rx="10"/><text x="515" y="71.8" class="t" text-anchor="middle">Credit check</text><text x="515" y="87.6" class="s" text-anchor="middle">anh Tuyên</text></g><g class=""><rect class="bx " x="410" y="190" width="210" height="70" rx="10"/><text x="515" y="221.8" class="t" text-anchor="middle">Anti-social check</text><text x="515" y="237.6" class="s" text-anchor="middle">Tuyền (Legal)</text></g><path class="ln " d="M620,75 L645,75 L645,150 L668,150" marker-end="url(#ka)"/><path class="ln " d="M620,225 L645,225 L645,150"/><g class="dec"><polygon class="bx dec" points="740,105.0 810.0,150 740,195.0 670.0,150"/><text x="740" y="145.8" class="d" text-anchor="middle">Cả hai</text><text x="740" y="161.8" class="d" text-anchor="middle">Đạt?</text></g><path class="ln g" d="M810,150 L848,150" marker-end="url(#kg)"/><text x="829" y="142" class="lb g" text-anchor="middle">Có</text><g class="ok"><rect class="bx ok" x="850" y="120" width="140" height="60" rx="10"/><text x="920" y="146.8" class="t" text-anchor="middle">Contract</text><text x="920" y="162.6" class="s" text-anchor="middle">tự mở hồ sơ</text></g><path class="ln r" d="M740,195 L740,230" marker-end="url(#kr)"/><text x="748" y="216" class="lb r" text-anchor="start">Không (1 trong 2)</text><g class="bad"><rect class="bx bad" x="660" y="232" width="330" height="56" rx="10"/><text x="825" y="256.8" class="t" text-anchor="middle">Về POC / Solution</text><text x="825" y="272.6" class="s" text-anchor="middle">ghi chú đỏ trên Deal, báo Sale</text></g></svg></div>
+      <figcaption>Người thẩm định hoàn thành job và chọn kết quả, kết quả ghi ngược về Deal và Account.</figcaption>
+    </figure>
+    <div class="split rev" style="margin-top:24px">
+      <div class="card">
+        <span class="tag wf">Risk Check · người thẩm định</span>
+        <h3>Khi nào có job, ai thẩm định</h3>
+        <ul>
+          <li><b>Credit check</b> (anh Tuyên): tạo job khi công ty <b>chưa từng được duyệt credit</b>, hoặc thương vụ <b>vượt hạn mức còn lại</b> của công ty. Trong hạn mức thì ghi "Không cần – trong hạn mức", không tạo job. Hạn mức lấy từ Total Credit nhập ở Account; thương vụ sau trong hạn mức không phải duyệt lại.</li>
+          <li><b>Anti-social check</b> (chị Tuyền, Legal): tạo job khi công ty chưa có kết quả, kết quả đã quá 1 năm, hoặc lần trước không Đạt.</li>
+          <li>Không xét New Logo hay Gia hạn.</li>
+          <li>Thương vụ chỉ vào Risk Check khi đề xuất báo giá <b>Đã duyệt</b> (hệ thống tự chuyển). Mọi lần kéo tay sang Risk Check đều bị trả về giai đoạn trước, không tạo job, có ghi chú đỏ và thông báo cho chủ thương vụ.</li>
+          <li><b>Cả hai Đạt</b> (hoặc Không cần): Kết quả Risk check = Đạt, thương vụ <b>tự sang Contract</b>.</li>
+          <li><b>Một trong hai Không đạt</b>: thương vụ trả về <b>POC hoặc Solution</b> theo <a href="#tra-ve">quy tắc trả về</a>, ghi chú đỏ, Sale nhận thông báo. Job check còn lại nếu đang mở cũng tự chuyển Thất bại.</li>
+        </ul>
+      </div>
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/wf_credit.jpg" alt="Bảng kanban quy trình Credit check trên Base Workflow" loading="lazy"></div><figcaption>Quy trình Credit check: Thẩm định, Hoàn thành, Thất bại. Ảnh chụp trước 16/12; từ 16/12 job Credit check giao anh Tuyên.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="hoso">
+  <div class="wrap">
+    <span class="app wf">Base Workflow · QT Hồ sơ &amp; Thanh toán</span>
+    <h2 style="margin-top:10px">Deal vào Contract là hồ sơ tự mở</h2>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1350 430" style="min-width:1000px" role="img" aria-label="QT Hồ sơ và Thanh toán 10 bước theo vai trò: hệ thống khởi tạo, kế toán, AM, legal và khách hàng lần lượt xử lý; hoàn thành thì Deal tự Won, thất bại thì Deal trả về"><defs><marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="hr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="hd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><rect class="lane" x="0" y="10" width="1350" height="82"/><text x="12" y="56.0" class="lh">Hệ thống</text><text x="12" y="138.0" class="lh">AM / Sale</text><rect class="lane" x="0" y="174" width="1350" height="82"/><text x="12" y="220.0" class="lh">Kế toán</text><text x="12" y="302.0" class="lh">Legal</text><rect class="lane" x="0" y="338" width="1350" height="82"/><text x="12" y="384.0" class="lh">Khách hàng</text><g class="sys"><rect class="bx sys" x="115.0" y="23.0" width="102" height="56" rx="10"/><text x="166" y="46.8" class="m" text-anchor="middle">Khởi tạo</text><text x="166" y="62.8" class="m" text-anchor="middle">hồ sơ</text></g><g class=""><rect class="bx " x="227.0" y="187.0" width="102" height="56" rx="10"/><text x="278" y="210.8" class="m" text-anchor="middle">Duyệt</text><text x="278" y="226.8" class="m" text-anchor="middle">công nợ</text></g><g class=""><rect class="bx " x="339.0" y="105.0" width="102" height="56" rx="10"/><text x="390" y="128.8" class="m" text-anchor="middle">AM chỉnh sửa</text><text x="390" y="144.8" class="m" text-anchor="middle">hồ sơ (nếu có)</text></g><g class=""><rect class="bx " x="451.0" y="269.0" width="102" height="56" rx="10"/><text x="502" y="292.8" class="m" text-anchor="middle">Xử lý</text><text x="502" y="308.8" class="m" text-anchor="middle">điều khoản</text></g><g class=""><rect class="bx " x="563.0" y="351.0" width="102" height="56" rx="10"/><text x="614" y="374.8" class="m" text-anchor="middle">Khách hàng</text><text x="614" y="390.8" class="m" text-anchor="middle">view hồ sơ</text></g><g class=""><rect class="bx " x="675.0" y="187.0" width="102" height="56" rx="10"/><text x="726" y="210.8" class="m" text-anchor="middle">Kiểm ngày</text><text x="726" y="226.8" class="m" text-anchor="middle">trước trình ký</text></g><g class=""><rect class="bx " x="787.0" y="187.0" width="102" height="56" rx="10"/><text x="838" y="210.8" class="m" text-anchor="middle">Trình ký, xuất</text><text x="838" y="226.8" class="m" text-anchor="middle">hoá đơn nháp</text></g><g class=""><rect class="bx " x="899.0" y="351.0" width="102" height="56" rx="10"/><text x="950" y="374.8" class="m" text-anchor="middle">Duyệt</text><text x="950" y="390.8" class="m" text-anchor="middle">hoá đơn nháp</text></g><g class=""><rect class="bx " x="1011.0" y="187.0" width="102" height="56" rx="10"/><text x="1062" y="210.8" class="m" text-anchor="middle">Xuất hoá đơn</text><text x="1062" y="226.8" class="m" text-anchor="middle">chính thức</text></g><g class=""><rect class="bx " x="1123.0" y="351.0" width="102" height="56" rx="10"/><text x="1174" y="366.8" class="m" text-anchor="middle">Thanh toán /</text><text x="1174" y="382.8" class="m" text-anchor="middle">theo dõi</text><text x="1174" y="398.8" class="m" text-anchor="middle">công nợ</text></g><g class="win"><rect class="bx win" x="1235.0" y="23.0" width="102" height="56" rx="10"/><text x="1286" y="46.8" class="m" text-anchor="middle">Hoàn thành</text><text x="1286" y="62.8" class="m" text-anchor="middle">Deal tự Won</text></g><path class="ln " d="M217.0,51.0 L222.0,51.0 L222.0,215.0 L225.0,215.0" marker-end="url(#ha)"/><path class="ln " d="M329.0,215.0 L334.0,215.0 L334.0,133.0 L337.0,133.0" marker-end="url(#ha)"/><path class="ln " d="M441.0,133.0 L446.0,133.0 L446.0,297.0 L449.0,297.0" marker-end="url(#ha)"/><path class="ln " d="M553.0,297.0 L558.0,297.0 L558.0,379.0 L561.0,379.0" marker-end="url(#ha)"/><path class="ln " d="M665.0,379.0 L670.0,379.0 L670.0,215.0 L673.0,215.0" marker-end="url(#ha)"/><path class="ln " d="M777.0,215.0 L785.0,215.0" marker-end="url(#ha)"/><path class="ln " d="M889.0,215.0 L894.0,215.0 L894.0,379.0 L897.0,379.0" marker-end="url(#ha)"/><path class="ln " d="M1001.0,379.0 L1006.0,379.0 L1006.0,215.0 L1009.0,215.0" marker-end="url(#ha)"/><path class="ln " d="M1113.0,215.0 L1118.0,215.0 L1118.0,379.0 L1121.0,379.0" marker-end="url(#ha)"/><path class="ln g" d="M1225.0,379.0 L1230.0,379.0 L1230.0,51.0 L1233.0,51.0" marker-end="url(#hg)"/><g class="bad"><rect class="bx bad" x="339" y="23" width="774" height="56" rx="10"/><text x="726" y="47.8" class="t" text-anchor="middle">Thất bại ở bất kỳ bước: Deal về POC / Solution</text><text x="726" y="63.6" class="s" text-anchor="middle">ghi chú đỏ trên Deal, báo Sale</text></g></svg></div>
+      <figcaption>Hồ sơ mang sẵn Account, Deal, mã số thuế, báo giá đã duyệt, link đề xuất, VAT, FCT, giá vốn, doanh thu, margin, không ai phải gõ lại.</figcaption>
+    </figure>
+    <div class="two">
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/wf_hoso_1.jpg" alt="Bảng kanban QT Hồ sơ và Thanh toán, các bước đầu" loading="lazy"></div><figcaption>Các bước đầu.</figcaption></figure>
+      <figure><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="img/wf_hoso_2.jpg" alt="Bảng kanban QT Hồ sơ và Thanh toán, các bước cuối đến Hoàn thành và Thất bại" loading="lazy"></div><figcaption>Các bước cuối đến Hoàn thành, Thất bại.</figcaption></figure>
+    </div>
+    <div class="two" id="ho-so">
+      <div class="card">
+        <span class="tag wf">Hồ sơ tự mở khi thương vụ vào Contract</span>
+        <ul>
+          <li>Tên hồ sơ = tên thương vụ. Người xử lý và người theo dõi = chủ thương vụ.</li>
+          <li>Ô <b>Account (CRM)</b> và <b>Deal</b> đã chọn sẵn; điền sẵn thông tin khách, MST, Type, Product Category, giá trị, báo giá đã duyệt, VAT, FCT, hình thức thanh toán, link Drive, Tổng giá vốn, Tổng doanh thu, Margin %.</li>
+          <li>Trường <b>Link đề xuất báo giá</b> điền sẵn, bấm mở đúng đề xuất đã duyệt.</li>
+          <li>Trường <b>Tổng doanh thu VND (đã gồm thuế phí)</b> = Tổng doanh thu × hệ số FCT, × 1,1 nếu Có VAT.</li>
+          <li>Link hồ sơ ghi ngược về thương vụ.</li>
+          <li>Chỉ hệ thống được chuyển thương vụ vào <b>Contract</b>. Kéo tay vào Contract thì thương vụ tự về giai đoạn trước, ghi chú đỏ, báo chủ thương vụ, không tạo hồ sơ.</li>
+          <li>Hệ thống không tạo được hồ sơ: ghi chú đỏ lên thương vụ kèm lý do, báo Sale.</li>
+          <li>Hồ sơ chuyển <b>Thất bại</b>: thương vụ trả về <b>POC hoặc Solution</b> theo <a href="#tra-ve">quy tắc trả về</a>. <b>Hoàn thành</b>: thương vụ tự Won.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag wf">Hồ sơ tạo tay trên Workflow</span>
+        <h3>Chọn Account và Deal thay cho gõ tay</h3>
+        <p>Form tạo hồ sơ có 2 ô chọn. Ô <b>Account (CRM)</b> hiện toàn bộ Account kèm MST để dễ tìm đúng công ty. Sau khi tạo, hệ thống tự điền, thường trong vài giây, có lúc tới khoảng 2 phút:</p>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Anh/chị chọn</th><th>Hệ thống tự điền</th></tr></thead>
+          <tbody>
+            <tr><td><b>Deal</b> (có hoặc không chọn Account)</td><td>Account Name, Tax Number (MST), Deal ID, Account ID, Link thương vụ CRM, Giá trị dự kiến, ô Account (CRM), Link đề xuất báo giá</td></tr>
+            <tr><td>Chỉ <b>Account (CRM)</b></td><td>Account Name, Tax Number (MST), Account ID</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Nên chọn Deal khi đã có thương vụ trên CRM, để hồ sơ nối đúng thương vụ và khi hồ sơ Thất bại, thương vụ được trả về đúng chỗ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band mist" id="theo-doi">
+  <div class="wrap">
+    <h2>Người theo dõi: chủ thương vụ luôn thấy đề xuất, job và hồ sơ</h2>
+    <p>Người theo dõi nhận thông báo và mở được đề xuất, job, hồ sơ của thương vụ mình.</p>
+    <div class="scroll" style="margin-top:14px"><table class="stack">
+      <thead><tr><th>Ở đâu</th><th>Khi tạo</th><th>Khi đổi chủ thương vụ</th></tr></thead>
+      <tbody>
+        <tr><td><b>Đề xuất báo giá</b> (Request)</td><td>Chủ thương vụ tự là người theo dõi, qua trường <b>Sale phụ trách</b> trên đề xuất.</td><td>Chưa tự thêm được: sale cũ hoặc admin Request thêm người theo dõi trên đề xuất.</td></tr>
+        <tr><td><b>Job Credit check, Anti-social check</b> (Workflow)</td><td>Chủ thương vụ tự là người theo dõi.</td><td>Chủ mới tự được thêm làm người theo dõi. Chủ cũ vẫn giữ.</td></tr>
+        <tr><td><b>Hồ sơ QT Hồ sơ &amp; Thanh toán</b> (Workflow)</td><td>Chủ thương vụ là người xử lý và người theo dõi.</td><td>Chủ mới tự được thêm làm người theo dõi. Chủ cũ vẫn giữ.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Có sale mới vào đội: báo admin thêm sale đó vào danh sách người theo dõi của 5 loại đề xuất báo giá, nếu không đề xuất của sale đó sẽ chưa có người theo dõi.</p>
+  </div>
+</section>
+
+<section class="band" id="ghi-chu">
+  <div class="wrap">
+    <h2>Ghi chú hệ thống ghi lên thương vụ</h2>
+    <p>Sale xem ở phần ghi chú của thương vụ. Thông báo vẫn gửi song song.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Màu</th><th>Khi nào</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag bad" style="margin:0">Đỏ</span></td><td>Đề xuất bị từ chối; Sale kéo tay sang Risk Check hoặc Contract; Credit hoặc Anti-social không đạt; hồ sơ Thất bại; sửa tay Giá trị thương vụ hoặc 14 trường hệ thống sau khi đã duyệt; không tạo được hồ sơ Workflow</td></tr>
+        <tr><td><span class="tag warn" style="margin:0">Vàng</span></td><td>Thiếu Product Category hoặc báo giá trống khi kéo sang Proposal; Account chưa có Total Credit (dự kiến) khi kéo sang Proposal; đề xuất duyệt nhưng tổng doanh thu bằng 0</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band mist" id="cong-thuc">
+  <div class="wrap">
+    <h2>Công thức Tổng giá vốn, Tổng doanh thu, Margin %</h2>
+    <p>Đã thống nhất ngày 14/12/2026: CRM, Request và Workflow tính giống nhau. Tất cả tính chưa thuế, đơn vị VND.</p>
+    <p class="xl-cap">Công thức đang áp dụng</p>
+    <div class="xl-wrap"><table class="xl">
+      <thead><tr><th>STT</th><th>Trường</th><th>Trường hợp</th><th>Công thức</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td class="g" rowspan="2">Tổng doanh thu VND (chưa thuế)</td><td>PAYG; Deposit/Commit; Phí dịch vụ</td><td>Doanh thu dự kiến; Giá trị Deposit × Tỷ giá; Số tiền USD × Tỷ giá</td></tr>
+        <tr><td class="n">2</td><td>GWS, Tableau; GE; SI/MSP</td><td>SL × Số tháng × Tỷ giá × Giá đến EU; SL × Tỷ giá × Giá đến EU; Đơn giá manday bán (USD) × Số manday × Tỷ giá</td></tr>
+        <tr><td class="n">3</td><td class="g" rowspan="3">Tổng giá vốn VND (chưa thuế)</td><td>PAYG; Deposit/Commit; Phí dịch vụ</td><td>84% × Doanh thu dự kiến; bằng doanh thu Deposit; không có giá vốn</td></tr>
+        <tr><td class="n">4</td><td>GWS, Tableau; GE</td><td>SL × Số tháng × Tỷ giá × Giá từ Google / NCC; SL × Tỷ giá × Giá từ Google</td></tr>
+        <tr><td class="n">5</td><td>SI/MSP</td><td><b>240</b> × Tỷ giá × Số manday</td></tr>
+        <tr><td class="n">6</td><td class="g" rowspan="4">Margin % (không xét PAYG)</td><td>SI</td><td>(DT − GV) / DT × 100 − CK</td></tr>
+        <tr><td class="n">7</td><td>GWS, GCP, GMAP, 3rd Party</td><td>(DT − GV) / DT × 100 − CK − 5.2631 + FCT<br>FCT lấy theo mức đã chọn: 11.11 / 10 / 5.2631 / 5 / 0; chưa chọn tính là 0</td></tr>
+        <tr><td class="n">8</td><td>Làm tròn</td><td>2 số lẻ</td></tr>
+        <tr><td class="n">9</td><td>Doanh thu = 0</td><td>Margin = 0</td></tr>
+        <tr class="t"><td class="n">10</td><td>Tổng doanh thu VND (đã gồm thuế phí)</td><td>Trên hồ sơ Workflow</td><td>DT × (1 + FCT đã chọn), × 1,1 nếu Có VAT</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">DT: Tổng doanh thu. GV: Tổng giá vốn. CK: Chiết khấu PAYG (%). SL: Số lượng. NCC: Nhà cung cấp. Ví dụ GWS: DT 22.723.200, GV 18.936.000 (margin gốc 16.67%). Chọn FCT 10% → Margin 21.40%; FCT 5.2631% → 16.67%; FCT 0% → 11.40%. Trường "Margin (%)" cũ (không trừ chiết khấu, không tính FCT) đã gỡ khỏi Sales Pipeline ngày 17/12.</p>
+    <details>
+      <summary>Đối chiếu trước ngày 14/12 và kết quả Cloud Ace đã chốt</summary>
+      <p class="xl-cap">Bảng 1. So sánh công thức trước ngày 14/12</p>
+      <div class="xl-wrap"><table class="xl">
+        <thead><tr><th>STT</th><th>Trường</th><th>Thành phần</th><th>CRM / Request</th><th>Workflow</th><th>So sánh</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td class="g" rowspan="8">Tổng doanh thu VND (chưa thuế)</td><td>PAYG</td><td>Doanh thu dự kiến</td><td>Doanh thu dự kiến</td><td class="d">Giống</td></tr>
+          <tr><td class="n">2</td><td>Deposit/Commit</td><td>Giá trị Deposit × Tỷ giá</td><td>Giá trị Deposit × Tỷ giá</td><td class="d">Giống</td></tr>
+          <tr><td class="n">3</td><td>Phí dịch vụ</td><td>Số tiền USD × Tỷ giá</td><td>Số tiền USD × Tỷ giá</td><td class="d">Giống</td></tr>
+          <tr><td class="n">4</td><td>GWS</td><td>SL × Số tháng × Tỷ giá × Giá đến EU</td><td>SL × Số tháng × Tỷ giá × Giá đến EU</td><td class="d">Giống</td></tr>
+          <tr><td class="n">5</td><td>GE</td><td>SL × Tỷ giá × Giá đến EU</td><td>SL × Tỷ giá × Giá đến EU</td><td class="d">Giống</td></tr>
+          <tr><td class="n">6</td><td>Tableau</td><td>SL × Số tháng × Tỷ giá × Giá đến EU</td><td>SL × Số tháng × Tỷ giá × Giá đến EU</td><td class="d">Giống</td></tr>
+          <tr><td class="n">7</td><td>SI/MSP</td><td>Đơn giá manday bán (USD) × Số manday × Tỷ giá</td><td>Đơn giá manday bán (USD) × Số manday × Tỷ giá</td><td class="d">Giống</td></tr>
+          <tr class="t"><td class="n">8</td><td>Tổng</td><td>Cộng tất cả các dòng</td><td>Cộng tất cả các dòng</td><td>Giống</td></tr>
+          <tr><td class="n">9</td><td class="g" rowspan="8">Tổng giá vốn VND (chưa thuế)</td><td>PAYG</td><td>84% × Doanh thu dự kiến</td><td>84% × Doanh thu dự kiến</td><td class="d">Giống</td></tr>
+          <tr><td class="n">10</td><td>Deposit/Commit</td><td>Bằng doanh thu Deposit</td><td>Bằng doanh thu Deposit</td><td class="d">Giống</td></tr>
+          <tr><td class="n">11</td><td>Phí dịch vụ</td><td>Không có giá vốn</td><td>Không có giá vốn</td><td class="d">Giống</td></tr>
+          <tr><td class="n">12</td><td>GWS</td><td>SL × Số tháng × Tỷ giá × Giá từ Google</td><td>SL × Số tháng × Tỷ giá × Giá từ Google</td><td class="d">Giống</td></tr>
+          <tr><td class="n">13</td><td>GE</td><td>SL × Tỷ giá × Giá từ Google</td><td>SL × Tỷ giá × Giá từ Google</td><td class="d">Giống</td></tr>
+          <tr><td class="n">14</td><td>Tableau</td><td>SL × Số tháng × Tỷ giá × Giá từ NCC</td><td>SL × Số tháng × Tỷ giá × Giá từ NCC</td><td class="d">Giống</td></tr>
+          <tr><td class="n">15</td><td>SI/MSP</td><td><b>400</b> × Tỷ giá × Số manday</td><td><b>240</b> × Tỷ giá × Số manday</td><td class="k">Khác: giá vốn mỗi manday</td></tr>
+          <tr class="t"><td class="n">16</td><td>Tổng</td><td>Cộng tất cả các dòng</td><td>Cộng tất cả các dòng</td><td>Khác khi báo giá có SI</td></tr>
+          <tr><td class="n">17</td><td class="g" rowspan="4">Margin % (không xét PAYG)</td><td>SI</td><td>(DT − GV) / DT × 100 − CK</td><td>(DT − GV) / DT × 100 − CK</td><td>Công thức giống, kết quả khác do giá vốn SI khác</td></tr>
+          <tr><td class="n">18</td><td>GWS, GCP, GMAP, 3rd Party</td><td>(DT − GV) / DT × 100 − CK</td><td>(DT − GV) / DT × 100 − CK <b>− 5.2631 + FCT</b></td><td class="k">Khác: Workflow có thêm − 5.2631 + FCT</td></tr>
+          <tr><td class="n">19</td><td>Làm tròn</td><td>2 số lẻ</td><td>Không làm tròn</td><td>Khác cách hiển thị</td></tr>
+          <tr><td class="n">20</td><td>Doanh thu = 0</td><td>Margin = 0</td><td>Lỗi chia cho 0</td><td>Khác</td></tr>
+        </tbody>
+      </table></div>
+      <p class="xl-cap">Bảng 2. Nội dung Cloud Ace đã xác nhận ngày 14/12</p>
+      <div class="xl-wrap"><table class="xl">
+        <thead><tr><th>STT</th><th>Nội dung</th><th>Hiện trạng trước 14/12</th><th>Đã chốt</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td><b>Giá vốn SI mỗi manday</b></td><td>Workflow 240, CRM/Request 400.</td><td class="e">240 USD ở cả CRM, Request, Workflow</td></tr>
+          <tr><td class="n">2</td><td><b>FCT trong công thức Margin %</b></td><td>Workflow ghi "− 5.2631 + FCT" nhưng chữ FCT chưa trỏ tới trường FCT nên tính như 0.</td><td class="e">Cộng theo mức FCT đã chọn: FCT 10% → cộng 4.74; FCT 5.2631% → không đổi; FCT 0% → trừ 5.26</td></tr>
+          <tr><td class="n">3</td><td><b>FCT áp dụng cho SI</b></td><td>Nhánh SI không có phần FCT.</td><td class="e">SI không điều chỉnh theo FCT</td></tr>
+          <tr><td class="n">4</td><td><b>Làm tròn Margin %</b></td><td>CRM/Request làm tròn 2 số lẻ, Workflow không làm tròn.</td><td class="e">Làm tròn 2 số lẻ ở cả 3 nơi</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="ai-lam-gi">
+  <div class="wrap">
+    <h2>Tổng quan luồng vận hành</h2>
+    <figure class="diag">
+      <div class="dg"><svg viewBox="0 0 1200 616" style="min-width:960px" role="img" aria-label="Ai làm gì theo vai trò: Marketing, BDR, Sale, người duyệt, người thẩm định, kế toán và hệ thống ở từng chặng từ Lead đến Hồ sơ và Thanh toán"><defs><marker id="wa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk " d="M0,0L10,5L0,10z"/></marker><marker id="wr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk r" d="M0,0L10,5L0,10z"/></marker><marker id="wg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk g" d="M0,0L10,5L0,10z"/></marker><marker id="wd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk d" d="M0,0L10,5L0,10z"/></marker></defs><text x="237.5" y="26" class="lh" text-anchor="middle">Lead</text><text x="412.5" y="26" class="lh" text-anchor="middle">BDR Pipeline</text><text x="587.5" y="26" class="lh" text-anchor="middle">Sales Pipeline</text><text x="762.5" y="26" class="lh" text-anchor="middle">Request</text><text x="937.5" y="26" class="lh" text-anchor="middle">Risk Check</text><text x="1112.5" y="26" class="lh" text-anchor="middle">Hồ sơ &amp; TT</text><rect class="lane" x="0" y="40" width="1200" height="74"/><text x="12" y="82.0" class="lh">Marketing</text><text x="12" y="156.0" class="lh">BDR</text><rect class="lane" x="0" y="188" width="1200" height="74"/><text x="12" y="230.0" class="lh">Sale, AM</text><text x="12" y="296.0" class="lh">Anh Thắng,</text><text x="12" y="313.0" class="s">anh Tuyên</text><rect class="lane" x="0" y="336" width="1200" height="74"/><text x="12" y="370.0" class="lh">Người thẩm định</text><text x="12" y="387.0" class="s">anh Tuyên, Tuyền</text><text x="12" y="452.0" class="lh">Kế toán, AM</text><rect class="lane" x="0" y="484" width="1200" height="132"/><text x="12" y="547.0" class="lh">Hệ thống</text><text x="12" y="564.0" class="s">Base Automation</text><g class=""><rect class="bx " x="160" y="50" width="155" height="54" rx="10"/><text x="237.5" y="72.8" class="m" text-anchor="middle">Kết nối nguồn lead,</text><text x="237.5" y="88.8" class="m" text-anchor="middle">theo dõi hiệu quả</text></g><path class="ln g" d="M315,77 L412.5,77 L412.5,122" marker-end="url(#wg)"/><text x="363.75" y="70" class="lb g" text-anchor="middle">Đạt điều kiện</text><g class=""><rect class="bx " x="335" y="124" width="155" height="54" rx="10"/><text x="412.5" y="146.8" class="m" text-anchor="middle">Qualify lead,</text><text x="412.5" y="162.8" class="m" text-anchor="middle">gắn / tạo Account</text></g><path class="ln g" d="M490,151 L587.5,151 L587.5,196" marker-end="url(#wg)"/><text x="538.75" y="144" class="lb g" text-anchor="middle">Converted</text><g class=""><rect class="bx " x="510" y="198" width="155" height="54" rx="10"/><text x="587.5" y="220.8" class="m" text-anchor="middle">Tư vấn, POC, báo giá,</text><text x="587.5" y="236.8" class="m" text-anchor="middle">kéo sang Proposal</text></g><path class="ln g" d="M665,225 L762.5,225 L762.5,270" marker-end="url(#wg)"/><text x="713.75" y="218" class="lb g" text-anchor="middle">Kéo Proposal</text><g class=""><rect class="bx " x="685" y="272" width="155" height="54" rx="10"/><text x="762.5" y="294.8" class="m" text-anchor="middle">Duyệt hoặc từ chối</text><text x="762.5" y="310.8" class="m" text-anchor="middle">ĐX báo giá</text></g><path class="ln g" d="M840,299 L937.5,299 L937.5,344" marker-end="url(#wg)"/><text x="888.75" y="292" class="lb g" text-anchor="middle">Duyệt</text><g class=""><rect class="bx " x="860" y="346" width="155" height="54" rx="10"/><text x="937.5" y="368.8" class="m" text-anchor="middle">Hoàn thành job</text><text x="937.5" y="384.8" class="m" text-anchor="middle">Credit, Anti-social</text></g><path class="ln g" d="M1015,373 L1112.5,373 L1112.5,418" marker-end="url(#wg)"/><text x="1063.75" y="366" class="lb g" text-anchor="middle">Cả hai Đạt</text><g class=""><rect class="bx " x="1035" y="420" width="155" height="54" rx="10"/><text x="1112.5" y="442.8" class="m" text-anchor="middle">Xử lý hồ sơ, hoá đơn,</text><text x="1112.5" y="458.8" class="m" text-anchor="middle">theo dõi thanh toán</text></g><g class="sys"><rect class="bx sys" x="160" y="494" width="155" height="50" rx="10"/><text x="237.5" y="514.8" class="m" text-anchor="middle">Chia lead</text><text x="237.5" y="530.8" class="m" text-anchor="middle">luân phiên</text></g><g class="sys"><rect class="bx sys" x="335" y="494" width="155" height="50" rx="10"/><text x="412.5" y="514.8" class="m" text-anchor="middle">Tạo Deal ở</text><text x="412.5" y="530.8" class="m" text-anchor="middle">Sales Pipeline</text></g><g class="sys"><rect class="bx sys" x="510" y="494" width="155" height="50" rx="10"/><text x="587.5" y="514.8" class="m" text-anchor="middle">Tính giá vốn,</text><text x="587.5" y="530.8" class="m" text-anchor="middle">doanh thu, margin</text></g><g class="sys"><rect class="bx sys" x="685" y="494" width="155" height="50" rx="10"/><text x="762.5" y="514.8" class="m" text-anchor="middle">Tạo ĐX báo giá,</text><text x="762.5" y="530.8" class="m" text-anchor="middle">khoá giá trị duyệt</text></g><g class="sys"><rect class="bx sys" x="860" y="494" width="155" height="50" rx="10"/><text x="937.5" y="514.8" class="m" text-anchor="middle">Tạo job Credit,</text><text x="937.5" y="530.8" class="m" text-anchor="middle">Anti-social</text></g><g class="sys"><rect class="bx sys" x="1035" y="494" width="155" height="50" rx="10"/><text x="1112.5" y="514.8" class="m" text-anchor="middle">Mở hồ sơ,</text><text x="1112.5" y="530.8" class="m" text-anchor="middle">Won Deal</text></g><g class="bad"><rect class="bx bad" x="685" y="556" width="505" height="46" rx="10"/><text x="937.5" y="582.8" class="m" text-anchor="middle">Từ chối, Risk không đạt, hồ sơ thất bại: trả Deal, ghi chú đỏ, báo Sale</text></g><path class="ln r" d="M685,579 L675,579 L675,266 L620,266 L620,254" marker-end="url(#wr)"/><text x="592" y="286" class="lb r" text-anchor="middle">Sale sửa, gửi lại</text></svg></div>
+      <figcaption>Mỗi làn là một vai trò, mũi tên xanh dương là chỗ bàn giao. Làn dưới cùng là phần hệ thống tự làm.</figcaption>
+    </figure>
+    <h3 style="margin-top:28px" id="mindmap">Ai làm gì, đọc từ trên xuống</h3>
+    <p>Mỗi cột là một vai trò. Cột cuối là những việc hệ thống tự làm, không ai phải thao tác.</p>
+    <div class="tree"><div class="tree-in"><div class="t-root">Luồng báo giá Cloud Ace</div><div class="t-stem"></div><div class="t-row">
+      <div class="t-col" style="--c:#1d4fb8"><div class="t-head">Sale trên CRM</div><ul><li>Bước POC: chọn Product Category, POC Yes/No</li><li>Điền bảng báo giá, VAT, FCT, hình thức thanh toán</li><li>Dán link báo giá Google Drive</li><li>Kiểm Account đã có Total Credit (dự kiến)</li><li>Kéo thương vụ sang Proposal</li><li>Bị trả về: đọc ghi chú trên thương vụ, sửa, kéo lại Proposal</li></ul></div>
+      <div class="t-col" style="--c:#9a5200"><div class="t-head">Người duyệt trên Request</div><ul><li>Anh Thắng duyệt</li><li>Vượt thẩm quyền: trình thêm anh Tuyên</li><li>Đề xuất của chị Trang, anh Hoan: anh Tuyên duyệt</li><li>Kết quả<ul><li>Duyệt: thương vụ sang Risk Check</li><li>Từ chối: về POC hoặc Solution</li></ul></li></ul></div>
+      <div class="t-col" style="--c:#0b7fa8"><div class="t-head">Thẩm định trên Workflow</div><ul><li>Credit check: anh Tuyên</li><li>Anti-social check: chị Tuyền (Legal)</li><li>Kết quả<ul><li>Cả hai Đạt: sang Contract</li><li>Không đạt: về POC hoặc Solution</li></ul></li></ul></div>
+      <div class="t-col" style="--c:#5b34b0"><div class="t-head">Hồ sơ trên Workflow</div><ul><li>Hồ sơ tự mở khi thương vụ vào Contract, giao chủ thương vụ</li><li>Tạo tay: chọn Account và Deal, hệ thống tự điền</li><li>Kết quả<ul><li>Hoàn thành: thương vụ Won</li><li>Thất bại: về POC hoặc Solution</li></ul></li></ul></div>
+      <div class="t-col" style="--c:#1e3d8a"><div class="t-head">Hệ thống tự làm</div><ul><li>Tính giá vốn, doanh thu, margin</li><li>Tạo đề xuất đúng nhóm, vô hiệu đề xuất cũ</li><li>Khoá giá trị thương vụ đã duyệt</li><li>Thêm chủ thương vụ làm người theo dõi</li><li>Đồng bộ stage lead theo thương vụ</li><li>Ghi chú đỏ, vàng lên thương vụ, báo Sale</li></ul></div>
+    </div></div></div>
+    <p class="small" style="margin-top:8px">POC = No thì thương vụ về Solution, còn lại về POC. Màn hình hẹp thì vuốt ngang để xem hết.</p>
+  </div>
+</section>
+</body>
+</html>
