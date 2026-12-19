@@ -345,10 +345,10 @@ summary{cursor:pointer;font-weight:600}
     <p><b>Ví dụ:</b> GCP chỉ PAYG, chiết khấu 5%, Có VAT, FCT 10%: chỉ anh Thắng duyệt. Cùng thương vụ đó thêm bảng Deposit làm margin xuống 8%: trình thêm anh Tuyên, lý do "Margin 8% &lt; 10%".</p>
     <h3 style="margin-top:22px">Hệ thống tính các con số thế nào</h3>
     <ul>
-      <li>Doanh thu, giá vốn tính chưa thuế, VND, cộng từ mọi bảng báo giá của thương vụ. PAYG: doanh thu = Doanh thu dự kiến, giá vốn = 84% doanh thu. Deposit/Commit: giá vốn bằng doanh thu. Phí dịch vụ: chỉ có doanh thu. GWS, GE, Tableau: theo giá từ Google hoặc nhà cung cấp và giá đến EU. SI: giá vốn = <b>240 USD</b> × Tỷ giá × số manday.</li>
+      <li>Doanh thu, giá vốn tính chưa thuế, VND, cộng từ mọi bảng báo giá của thương vụ. PAYG: doanh thu = Doanh thu dự kiến, giá vốn = 84% doanh thu. Deposit/Commit: giá vốn = 94% doanh thu. Phí dịch vụ: chỉ có doanh thu. GWS, GE, Tableau: theo giá từ Google hoặc nhà cung cấp và giá đến EU. SI: giá vốn = <b>240 USD</b> × Tỷ giá × số manday.</li>
       <li><b>Margin</b> = (Doanh thu − Giá vốn) / Doanh thu × 100 − Chiết khấu PAYG − 5,2631 + FCT đã chọn; SI không cộng trừ FCT. Làm tròn 2 số lẻ, doanh thu bằng 0 thì margin = 0. Đây cũng là trường <b>Margin % (không xét PAYG)</b> trên thương vụ và trên hồ sơ (xem <a href="#cong-thuc">Công thức</a>).</li>
       <li><b>Lợi nhuận gộp SI</b> = (Doanh thu − Giá vốn) / Doanh thu × 100.</li>
-      <li>Báo giá GCP chỉ có Deposit thì margin luôn dưới 10%, nên luôn trình thêm anh Tuyên.</li>
+      <li>Báo giá GCP, GMAP chỉ có Deposit/Commit và không chiết khấu: FCT 10% ra margin 10,74%, FCT 11,11% ra 11,85%, đều trong thẩm quyền anh Thắng. FCT 5,2631% ra margin 6%, nên trình thêm anh Tuyên.</li>
       <li>VAT: chỉ lựa chọn <b>Không VAT</b> mới trình thêm anh Tuyên. <b>Không VAT (SI, on-prem)</b> và <b>Có VAT</b> trong thẩm quyền anh Thắng. Sale chọn "Không VAT (SI, on-prem)" cho báo giá SI hoặc phần mềm cài tại chỗ.</li>
     </ul>
   </div>
@@ -544,14 +544,14 @@ summary{cursor:pointer;font-weight:600}
 <section class="band mist" id="cong-thuc">
   <div class="wrap">
     <h2>Công thức Tổng giá vốn, Tổng doanh thu, Margin %</h2>
-    <p>Đã thống nhất ngày 14/12/2026: CRM, Request và Workflow tính giống nhau. Tất cả tính chưa thuế, đơn vị VND.</p>
+    <p>Đã thống nhất ngày 14/12/2026, riêng giá vốn Deposit/Commit cập nhật 94% ngày 19/12/2026: CRM, Request và Workflow tính giống nhau. Tất cả tính chưa thuế, đơn vị VND.</p>
     <p class="xl-cap">Công thức đang áp dụng</p>
     <div class="xl-wrap"><table class="xl">
       <thead><tr><th>STT</th><th>Trường</th><th>Trường hợp</th><th>Công thức</th></tr></thead>
       <tbody>
         <tr><td class="n">1</td><td class="g" rowspan="2">Tổng doanh thu VND (chưa thuế)</td><td>PAYG; Deposit/Commit; Phí dịch vụ</td><td>Doanh thu dự kiến; Giá trị Deposit × Tỷ giá; Số tiền USD × Tỷ giá</td></tr>
         <tr><td class="n">2</td><td>GWS, Tableau; GE; SI/MSP</td><td>SL × Số tháng × Tỷ giá × Giá đến EU; SL × Tỷ giá × Giá đến EU; Đơn giá manday bán (USD) × Số manday × Tỷ giá</td></tr>
-        <tr><td class="n">3</td><td class="g" rowspan="3">Tổng giá vốn VND (chưa thuế)</td><td>PAYG; Deposit/Commit; Phí dịch vụ</td><td>84% × Doanh thu dự kiến; bằng doanh thu Deposit; không có giá vốn</td></tr>
+        <tr><td class="n">3</td><td class="g" rowspan="3">Tổng giá vốn VND (chưa thuế)</td><td>PAYG; Deposit/Commit; Phí dịch vụ</td><td>84% × Doanh thu dự kiến; 94% × doanh thu Deposit; không có giá vốn</td></tr>
         <tr><td class="n">4</td><td>GWS, Tableau; GE</td><td>SL × Số tháng × Tỷ giá × Giá từ Google / NCC; SL × Tỷ giá × Giá từ Google</td></tr>
         <tr><td class="n">5</td><td>SI/MSP</td><td><b>240</b> × Tỷ giá × Số manday</td></tr>
         <tr><td class="n">6</td><td class="g" rowspan="4">Margin % (không xét PAYG)</td><td>SI</td><td>(DT − GV) / DT × 100 − CK</td></tr>
